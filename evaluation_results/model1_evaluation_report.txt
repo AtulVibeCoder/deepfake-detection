@@ -1,0 +1,36 @@
+================================================================================
+MODEL 1 (GRU + InceptionV3) - COMPREHENSIVE EVALUATION
+================================================================================
+
+PERFORMANCE METRICS
+--------------------------------------------------------------------------------
+Accuracy:     0.721519  (72.15%)
+Precision:    0.818182  (81.82%)
+Recall:       0.843750  (84.38%)
+F1-Score:     0.830769  (83.08%)
+ROC-AUC:      0.677083
+
+CONFUSION MATRIX
+--------------------------------------------------------------------------------
+                 Predicted REAL    Predicted FAKE
+Actual REAL             3                 12       
+Actual FAKE            10                 54       
+
+DETAILED CLASSIFICATION REPORT
+--------------------------------------------------------------------------------
+              precision    recall  f1-score   support
+
+        REAL     0.2308    0.2000    0.2143        15
+        FAKE     0.8182    0.8438    0.8308        64
+
+    accuracy                         0.7215        79
+   macro avg     0.5245    0.5219    0.5225        79
+weighted avg     0.7066    0.7215    0.7137        79
+
+================================================================================
+INTERPRETATION
+================================================================================
+• Detection Rate (Recall for FAKE): 84.38%
+• False Alarm Rate: 80.00%
+• Missed Detections: 10 out of 64 FAKE videos
+• Incorrectly Flagged: 12 out of 15 REAL videos

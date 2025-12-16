@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Original Base",
+    "accuracy": 0.45569620253164556,
+    "precision": 0.9565217391304348,
+    "recall": 0.34375,
+    "f1_score": 0.5057471264367817,
+    "auc": 0.6135416666666667,
+    "inference_time": 0.10423614103582841
+  },
+  {
+    "name": "Model 1 (GRU+InceptionV3)",
+    "accuracy": 0.7215189873417721,
+    "precision": 0.8181818181818182,
+    "recall": 0.84375,
+    "f1_score": 0.8307692307692308,
+    "auc": 0.6770833333333334,
+    "inference_time": 0.10523068452183204
+  },
+  {
+    "name": "Model 2 (LSTM+DFT+CNN)",
+    "accuracy": 0.810126582278481,
+    "precision": 0.810126582278481,
+    "recall": 1.0,
+    "f1_score": 0.8951048951048951,
+    "auc": 0.365625,
+    "inference_time": 0.07836767691600172
+  },
+  {
+    "name": "Model 1.5 (Enhanced)",
+    "accuracy": 0.8227848101265823,
+    "precision": 0.8205128205128205,
+    "recall": 1.0,
+    "f1_score": 0.9014084507042254,
+    "auc": 0.5708333333333333,
+    "inference_time": 0.0903399564042876
+  }
+]

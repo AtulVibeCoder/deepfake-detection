@@ -1,0 +1,80 @@
+================================================================================
+MODEL COMPARISON REPORT
+GRU+InceptionV3 (Model 1) vs LSTM+DFT+CNN (Model 2)
+================================================================================
+
+
+GRU+InceptionV3:
+----------------------------------------
+  Accuracy:        0.7215 (72.15%)
+  Precision:       0.8182
+  Recall:          0.8438
+  F1-Score:        0.8308
+  AUC:             0.6771
+  Inference Time:  0.1434s
+
+  Confusion Matrix:
+                Predicted REAL  Predicted FAKE
+  Actual REAL:           3              12
+  Actual FAKE:          10              54
+
+LSTM+DFT+CNN:
+----------------------------------------
+  Accuracy:        0.8101 (81.01%)
+  Precision:       0.8101
+  Recall:          1.0000
+  F1-Score:        0.8951
+  AUC:             0.3729
+  Inference Time:  0.0776s
+
+  Confusion Matrix:
+                Predicted REAL  Predicted FAKE
+  Actual REAL:           0              15
+  Actual FAKE:           0              64
+
+================================================================================
+COMPARISON SUMMARY
+================================================================================
+
+Best Accuracy:        LSTM+DFT+CNN (81.01%)
+Best AUC:             GRU+InceptionV3 (0.6771)
+Fastest Inference:    LSTM+DFT+CNN (0.0776s)
+
+================================================================================
+TRAINING CONTEXT
+================================================================================
+
+GRU+InceptionV3:
+  • Architecture: Transfer learning (InceptionV3 + GRU)
+  • Training: 330 videos (11 batches × 30 videos)
+  • Image Size: 224×224
+  • Sequence Length: 20 frames
+  • Training Val Accuracy: 78.31%
+
+LSTM+DFT+CNN:
+  • Architecture: Custom dual-branch (spatial + frequency)
+  • Training: 90 videos (3 batches × 30 videos)
+  • Image Size: 64×64
+  • Sequence Length: 10 frames
+  • Training Val Accuracy: 100% (on limited data)
+  • Note: Trained on only 27% of Model 1's data
+
+================================================================================
+KEY INSIGHTS
+================================================================================
+
+• Model 2 (LSTM+DFT+CNN) achieves +8.86% higher accuracy
+• Model 2 is 45.9% faster in inference
+• Model 2 trained on only 27% of Model 1's data (90 vs 330 videos)
+• Model 1 has better generalization (AUC: 0.677 vs 0.373)
+• Model 2 shows signs of overfitting on small training set
+
+================================================================================
+RECOMMENDATION
+================================================================================
+
+Model 2 (LSTM+DFT+CNN) shows promising results with higher accuracy
+and faster inference, but needs more training data to improve generalization.
+
+For production: Use Model 1 (GRU+InceptionV3) for better reliability
+For research: Continue developing Model 2 with more training data

@@ -1,0 +1,74 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+deepfakedetection/
+venv/
+ENV/
+env/
+.venv
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Model files (large files)
+*.h5
+*.hdf5
+*.keras
+*.pb
+*.ckpt
+model/checkpoints/
+model/checkpoints_enhanced/
+model/checkpoints_lstm_dft/
+
+# Dataset (too large for GitHub)
+dataset/
+Dataset2/
+uploads/
+*.mp4
+*.avi
+*.mov
+*.wmv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+*.log
+
+# Training progress files
+training_progress*.json
+training_log.txt
+
+# Temporary files
+*.crdownload
+Unconfirmed*
+
+# Environment variables
+.env
+.env.local

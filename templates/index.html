@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepFake Video Detection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f8f9ff;
+        }
+        
+        .upload-area.dragover {
+            background: #e8ebff;
+            border-color: #764ba2;
+        }
+        
+        .upload-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result.fake {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+        }
+        
+        .result.real {
+            background: linear-gradient(135deg, #51cf66 0%, #37b24d 100%);
+            color: white;
+        }
+        
+        .result h2 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .confidence {
+            font-size: 1.3em;
+            margin-top: 10px;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .file-name {
+            margin-top: 15px;
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .error {
+            background: #ff6b6b;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .video-preview {
+            display: none;
+            margin-top: 20px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .video-preview video {
+            width: 100%;
+            max-height: 400px;
+            display: block;
+        }
+        
+        .analyzing-overlay {
+            position: relative;
+            margin-top: 10px;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            color: white;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎭 DeepFake Detector</h1>
+        <p class="subtitle">Upload a video to check if it's real or fake</p>
+        
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📹</div>
+            <h3>Click to upload or drag and drop</h3>
+            <p style="color: #999; margin-top: 10px;">Supported formats: MP4, AVI, MOV</p>
+            <input type="file" id="videoInput" accept="video/*">
+            <div class="file-name" id="fileName"></div>
+        </div>
+        
+        <button class="btn" id="predictBtn" disabled>Analyze Video</button>
+        
+        <div class="video-preview" id="videoPreview">
+            <video id="previewVideo" controls autoplay muted loop></video>
+            <div class="analyzing-overlay" id="analyzingOverlay" style="display: none;">
+                <div class="spinner"></div>
+                <p>🔍 Analyzing video frames... Please wait</p>
+            </div>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyzing video... This may take a moment.</p>
+        </div>
+        
+        <div class="result" id="result"></div>
+        <div class="error" id="error"></div>
+    </div>
+    
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const videoInput = document.getElementById('videoInput');
+        const predictBtn = document.getElementById('predictBtn');
+        const fileName = document.getElementById('fileName');
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+        const error = document.getElementById('error');
+        const videoPreview = document.getElementById('videoPreview');
+        const previewVideo = document.getElementById('previewVideo');
+        const analyzingOverlay = document.getElementById('analyzingOverlay');
+        
+        let selectedFile = null;
+        
+        // Click to upload
+        uploadArea.addEventListener('click', () => {
+            videoInput.click();
+        });
+        
+        // File selected
+        videoInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                selectedFile = file;
+                fileName.textContent = `Selected: ${file.name}`;
+                predictBtn.disabled = false;
+                result.style.display = 'none';
+                error.style.display = 'none';
+                videoPreview.style.display = 'none';
+                
+                // Show video preview
+                const videoURL = URL.createObjectURL(file);
+                previewVideo.src = videoURL;
+                previewVideo.load();
+                videoPreview.style.display = 'block';
+                analyzingOverlay.style.display = 'none';
+                
+                // Ensure video plays
+                previewVideo.play().catch(err => console.log('Autoplay prevented:', err));
+            }
+        });
+        
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('video/')) {
+                selectedFile = file;
+                videoInput.files = e.dataTransfer.files;
+                fileName.textContent = `Selected: ${file.name}`;
+                predictBtn.disabled = false;
+                result.style.display = 'none';
+                error.style.display = 'none';
+                videoPreview.style.display = 'none';
+                
+                // Show video preview
+                const videoURL = URL.createObjectURL(file);
+                previewVideo.src = videoURL;
+                previewVideo.load();
+                videoPreview.style.display = 'block';
+                analyzingOverlay.style.display = 'none';
+                
+                // Ensure video plays
+                previewVideo.play().catch(err => console.log('Autoplay prevented:', err));
+            }
+        });
+        
+        // Predict
+        predictBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+            
+            const formData = new FormData();
+            formData.append('video', selectedFile);
+            
+            predictBtn.disabled = true;
+            loading.style.display = 'block';
+            result.style.display = 'none';
+            error.style.display = 'none';
+            analyzingOverlay.style.display = 'block';
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                loading.style.display = 'none';
+                analyzingOverlay.style.display = 'none';
+                
+                if (response.ok) {
+                    const confidence = (data.confidence * 100).toFixed(2);
+                    result.className = 'result ' + data.result.toLowerCase();
+                    result.innerHTML = `
+                        <h2>${data.result === 'FAKE' ? '⚠️ DEEPFAKE DETECTED' : '✅ VIDEO IS REAL'}</h2>
+                        <div class="confidence">Confidence: ${confidence}%</div>
+                        <p style="margin-top: 15px; font-size: 0.9em;">
+                            ${data.result === 'FAKE' 
+                                ? 'This video appears to be artificially generated or manipulated.' 
+                                : 'This video appears to be authentic and unaltered.'}
+                        </p>
+                    `;
+                    result.style.display = 'block';
+                } else {
+                    throw new Error(data.error || 'An error occurred');
+                }
+            } catch (err) {
+                loading.style.display = 'none';
+                analyzingOverlay.style.display = 'none';
+                error.textContent = '❌ Error: ' + err.message;
+                error.style.display = 'block';
+            }
+            
+            predictBtn.disabled = false;
+        });
+    </script>
+</body>
+</html>

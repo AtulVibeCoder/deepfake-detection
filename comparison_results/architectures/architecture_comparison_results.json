@@ -1,0 +1,25 @@
+{
+  "models": [
+    {
+      "name": "Original Base",
+      "accuracy": 0.45569620253164556,
+      "roc_auc": 0.6135416666666667,
+      "avg_inference_time": 0.12393792671493337
+    },
+    {
+      "name": "Improved GRU+InceptionV3",
+      "accuracy": 0.7215189873417721,
+      "roc_auc": 0.6770833333333334,
+      "avg_inference_time": 0.09519952761976025
+    },
+    {
+      "name": "LSTM+DFT+CNN",
+      "accuracy": 0.810126582278481,
+      "roc_auc": 0.3729166666666667,
+      "avg_inference_time": 0.07678795162635514
+    }
+  ],
+  "best_accuracy": "LSTM+DFT+CNN",
+  "best_auc": "Improved GRU+InceptionV3",
+  "fastest": "LSTM+DFT+CNN"
+}
